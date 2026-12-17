@@ -1,0 +1,27 @@
+@media (max-width: 760px) {
+  :root { --header-height: 7.6rem; }
+  html { scroll-padding-top: calc(var(--header-height) + 1rem); }
+  body { font-size: 1.13rem; overflow-x: hidden; }
+  .v91-header { padding: .7rem 1rem .45rem; gap: .5rem; box-shadow: 0 6px 25px #0005; }
+  .v91-wordmark { font-size: 1.05rem; }
+  .v91-header nav { gap: .45rem; padding: .1rem 0 .5rem; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #b98552 transparent; -webkit-overflow-scrolling: touch; }
+  .v91-header nav a { flex: 0 0 auto; min-height: 40px; display: inline-flex; align-items: center; padding: .35rem .75rem; border: 1px solid #4a3425; border-radius: 999px; font-size: 1rem; }
+  .v91-header nav a[data-v91-cart] { border-color: #b98552; color: #f1e7d6; }
+  .v91-hero { min-height: min(68vh, 34rem); padding: 1.2rem; }
+  .v91-frame > div { padding: 3rem .8rem; }
+  .v91-hero h1 { font-size: clamp(2.3rem, 11vw, 4rem); }
+  .v91-section, .v91-story { padding: 3rem 1rem; }
+  .v91-head { margin-bottom: 1.25rem; }
+  .v91-menu { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .v91-menu-item, .v91-card, .v91-panel { min-width: 0; }
+  .v91-tabs { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; gap: .5rem; padding: .25rem 0 .8rem; -webkit-overflow-scrolling: touch; }
+  .v91-tabs button { white-space: nowrap; flex: 0 0 auto; border-radius: 999px; min-height: 44px; padding: .45rem .9rem; }
+  .v91-button, .v91-outline, input[type="submit"], button { min-height: 44px; }
+  #reservas .v91-reservation { grid-template-columns: minmax(0, 1fr); }
+  #reservas .v91-panel { padding: 1rem; }
+  #reservas input:not([type=checkbox]), #reservas select, #reservas textarea { width: 100%; min-height: 46px; font-size: 16px; }
+  .v91-drawer { width: 100%; padding: .8rem; }
+  .v91-detail { width: calc(100% - 1rem); max-width: none; height: min(90dvh, 50rem); padding: .75rem; }
+  .v91-drawer iframe, .v91-detail iframe { min-height: 0; }
+  .v91-chat-panel { max-width: calc(100vw - 1.5rem); }
+}

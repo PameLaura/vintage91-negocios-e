@@ -1,0 +1,7 @@
+vintage91_events.dashboard:
+  title: 'Vintage 91'
+  description: 'Carta, eventos, pedidos y reservas'
+  route_name: vintage91_events.dashboard
+  parent: system.admin
+  weight: -3
+

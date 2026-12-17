@@ -1,0 +1,71 @@
+<?php
+
+use Drupal\webform\WebformSubmissionInterface;
+use Drupal\vintage91_notifications\ReservationNotices;
+use Drupal\Core\Form\FormStateInterface;
+
+/**
+ * Prevent public submissions from confirming their own reservations.
+ */
+function vintage91_notifications_webform_submission_presave(WebformSubmissionInterface $submission): void {
+  if ($submission->getWebform()?->id() !== 'v91_table') {
+    return;
+  }
+  $account = \Drupal::currentUser();
+  if ($account->hasPermission('administer webform') ||
+      $account->hasPermission('administer webform submission') ||
+      $account->hasPermission('administer site configuration')) {
+    return;
+  }
+  $values = $submission->getData();
+  $original = $submission->isNew() ? NULL : \Drupal::entityTypeManager()
+    ->getStorage('webform_submission')->loadUnchanged($submission->id());
+  $values['estado'] = $original ? ($original->getData()['estado'] ?? 'pending') : 'pending';
+  $submission->setData($values);
+}
+
+/**
+ * Implements hook_form_alter().
+ */
+function vintage91_notifications_form_alter(array &$form, FormStateInterface $form_state, string $form_id): void {
+  $object = $form_state->getFormObject();
+  if (!method_exists($object, 'getEntity')) {
+    return;
+  }
+  $entity = $object->getEntity();
+  if (!$entity instanceof WebformSubmissionInterface || $entity->getWebform()?->id() !== 'v91_table') {
+    return;
+  }
+  $account = \Drupal::currentUser();
+  if ($account->hasPermission('administer webform') ||
+      $account->hasPermission('administer webform submission') ||
+      $account->hasPermission('administer site configuration')) {
+    return;
+  }
+  if (isset($form['elements']['estado'])) {
+    $form['elements']['estado']['#access'] = FALSE;
+  }
+  if (isset($form['estado'])) {
+    $form['estado']['#access'] = FALSE;
+  }
+}
+
+/**
+ * Implements hook_webform_submission_insert().
+ */
+function vintage91_notifications_webform_submission_insert(WebformSubmissionInterface $submission): void {
+  if (ReservationNotices::isConfirmed($submission)) {
+    ReservationNotices::enqueue($submission);
+  }
+}
+
+/**
+ * Implements hook_webform_submission_update().
+ */
+function vintage91_notifications_webform_submission_update(WebformSubmissionInterface $submission): void {
+  $original = $submission->getOriginal();
+  if (ReservationNotices::isConfirmed($submission) &&
+      (!$original || !ReservationNotices::isConfirmed($original))) {
+    ReservationNotices::enqueue($submission);
+  }
+}

@@ -1,0 +1,39 @@
+v91_order:
+  id: v91_order
+  group: commerce_order
+  label: 'Pedido Vintage 91'
+  states:
+    draft:
+      label: Borrador
+    pending:
+      label: Pendiente
+    preparing:
+      label: En preparación
+    on_route:
+      label: En camino
+    completed:
+      label: Entregado
+    canceled:
+      label: Cancelado
+  transitions:
+    place:
+      label: Confirmar pedido
+      from: [draft]
+      to: pending
+    prepare:
+      label: En preparación
+      from: [pending]
+      to: preparing
+    dispatch:
+      label: En camino
+      from: [preparing]
+      to: on_route
+    fulfill:
+      label: Entregado
+      from: [preparing, on_route]
+      to: completed
+    cancel:
+      label: Cancelar
+      from: [draft, pending, preparing, on_route]
+      to: canceled
+

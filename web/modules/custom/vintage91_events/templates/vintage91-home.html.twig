@@ -1,0 +1,83 @@
+<div class="v91-home">
+<section class="v91-hero">
+  <div class="v91-frame"><div>
+    <p class="v91-cap">Restobar · Desde 1991</p>
+    <h1>VINTAGE <em>noventa y uno</em></h1>
+    <hr class="v91-rule">
+    <p><em>Cocina de siempre, tragos con historia y música de otra época.</em></p>
+    <a class="v91-button" href="#carta">Ver la carta</a>
+  </div></div>
+</section>
+<section class="v91-story" id="historia">
+  <p class="v91-cap">Nuestra casa</p>
+  <h2>Un rincón donde el tiempo se sirve despacio</h2>
+  <p>Cocina para compartir, coctelería clásica y una mesa donde conversar.</p>
+  <div class="v91-numbers"><div><b>1991</b>Fundado</div><div><b>40+</b>Platos y tragos</div><div><b>7</b>Días de música</div></div>
+</section>
+<section class="v91-section" id="carta" data-v91-filter>
+  <div class="v91-head"><p class="v91-cap">Selección de la casa</p><h2>La Carta</h2></div>
+  <div class="v91-tabs" aria-label="Categorías de la carta">
+    {% for term in categories %}<button type="button" data-filter="{{ term.tid }}">{{ term.name }}</button>{% endfor %}
+  </div>
+  <p class="v91-cap v91-center">Fotos referenciales</p>
+  <div class="v91-menu">
+    {% for product in products %}
+      <article class="v91-menu-item" data-category="{{ product.category }}">
+        {% if product.photo %}<img class="v91-menu-photo" src="{{ product.photo }}" alt="" width="720" height="405" loading="lazy" decoding="async">{% endif %}
+        <span class="v91-cap">{{ '%02d'|format(loop.index) }}</span>
+        <h3>{{ product.name }}{% if product.badge %} <small>{{ product.badge }}</small>{% endif %}</h3>
+        <strong>{% if product.multiple %}Desde {% endif %}S/ {{ product.price }}</strong>
+        <p>{{ product.summary }}</p>
+        <div class="v91-menu-actions">
+          <a href="{{ product.url }}" class="v91-outline" data-v91-detail>Ver detalle</a>
+          <a href="{{ product.url }}" class="v91-button" data-v91-quick-add="{{ product.quick_id }}" aria-label="Agregar {{ product.name }}{% if product.multiple %}, {{ product.quick_label }}{% endif %}, S/ {{ product.price }}">Agregar</a>
+          {% if product.multiple %}<small>{{ product.quick_label }} · S/ {{ product.price }}</small>{% endif %}
+        </div>
+      </article>
+    {% else %}<p>Pronto publicaremos la carta.</p>{% endfor %}
+  </div>
+</section>
+<section class="v91-section" id="delivery">
+  <div class="v91-head"><p class="v91-cap">A tu puerta</p><h2>Delivery</h2></div>
+  <ol class="v91-grid v91-steps">
+    <li><h3>Elige tu pedido</h3><p>Arma tu carrito desde la carta.</p></li>
+    <li><h3>Indica tu dirección</h3><p>Selecciona tu zona al confirmar.</p></li>
+    <li><h3>Recíbelo en casa</h3><p>Disfruta tu pedido en casa.</p></li>
+  </ol>
+  <div class="v91-grid">
+    {% for zone in zones %}<article class="v91-card v91-double"><p class="v91-cap">Zona {{ zone.name }}</p><h3>S/ {{ zone.price }}</h3><p>{{ zone.time }}</p></article>{% endfor %}
+  </div>
+  <p class="v91-center">Pedido mínimo S/ 25.00 · 12:00–23:00</p>
+  <div class="v91-center"><a class="v91-button" href="#carta">Pedir ahora</a></div>
+</section>
+<section class="v91-section" id="eventos" data-v91-filter>
+  <div class="v91-head"><p class="v91-cap">Noches para recordar</p><h2>Eventos</h2></div>
+  <div class="v91-tabs" aria-label="Tipos de evento">
+    <button type="button" data-filter="all">Todos</button><button type="button" data-filter="musica">Música</button><button type="button" data-filter="show">Show</button><button type="button" data-filter="cena">Cena</button>
+  </div>
+  {% for event in events %}
+    <article class="v91-event" data-category="{{ event.kind }}">
+      <div class="v91-event-date"><b>{{ event.day }}</b><span class="v91-cap">{{ event.month }}</span></div>
+      <div><p class="v91-cap">{{ event.type }} · {{ event.time }} · {{ event.price }}</p><h3>{{ event.name }}</h3><p>{{ event.summary }}</p>
+        <progress max="{{ event.capacity }}" value="{{ event.remaining }}" aria-label="Cupos disponibles"></progress>
+        <p>{{ event.remaining }} cupos disponibles</p></div>
+      {% if event.remaining %}<a href="{{ event.url }}" class="v91-outline" data-v91-detail>Ver y reservar</a>{% else %}<span class="v91-cap">Agotado</span>{% endif %}
+    </article>
+  {% else %}<p class="v91-center">No hay eventos programados.</p>{% endfor %}
+</section>
+<section class="v91-section" id="sedes">
+  <div class="v91-head"><p class="v91-cap">Dónde encontrarnos</p><h2>Nuestras Sedes</h2></div>
+  <div class="v91-grid">
+    {% for venue in venues %}<article class="v91-card v91-double"><p class="v91-cap">Sede {{ '%02d'|format(loop.index) }}</p><h3>{{ venue.name }}</h3><p>{{ venue.address }}</p><p>{{ venue.schedule }}</p>{% if venue.map %}<a href="{{ venue.map }}">Cómo llegar</a>{% endif %}</article>{% endfor %}
+  </div>
+</section>
+<section class="v91-section" id="reservas">
+  <div class="v91-head"><p class="v91-cap">Tu mesa te espera</p><h2>Reserva tu mesa</h2></div>
+  <div class="v91-reservation">
+    <div><h3>Antes de venir</h3><p>Confirmamos por llamada o mensaje. La tolerancia es de 15 minutos.</p><p>Para grupos de más de 10 personas, escríbenos. Algunos eventos pueden tener consumo mínimo.</p></div>
+    <div class="v91-panel">{{ reservation }}</div>
+  </div>
+</section>
+<section class="v91-section v91-center"><p class="v91-cap">Te esperamos</p><h2>Visítanos</h2><p>Consulta los horarios y la ubicación de <a href="#sedes">nuestras sedes</a>.</p><p>Vinilos y clásicos en Vintage 91.</p></section>
+</div>
+

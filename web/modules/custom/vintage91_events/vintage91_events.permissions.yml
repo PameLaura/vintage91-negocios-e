@@ -1,0 +1,7 @@
+access vintage91 dashboard:
+  title: 'Acceder al panel de Vintage 91'
+
+lookup vintage91 reservation identity:
+  title: 'Consultar DNI para atender reservas'
+  description: 'Permite consultar datos de identidad con autorización del titular.'
+  restrict access: true

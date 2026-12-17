@@ -1,0 +1,5 @@
+vintage91_events.dashboard_from_products:
+  route_name: vintage91_events.dashboard
+  title: 'Panel de Vintage 91'
+  appears_on:
+    - entity.commerce_product.collection

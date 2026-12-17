@@ -1,0 +1,70 @@
+vintage91_events.home:
+  path: '/vintage91'
+  defaults:
+    _controller: '\Drupal\vintage91_events\Controller\Home::page'
+    _title: 'Vintage 91'
+  requirements:
+    _access: 'TRUE'
+vintage91_events.book:
+  path: '/eventos/{node}/reservar'
+  defaults:
+    _form: '\Drupal\vintage91_events\Form\Booking'
+    _title: 'Ver y reservar'
+  requirements:
+    _entity_access: 'node.view'
+  options:
+    parameters:
+      node:
+        type: entity:node
+vintage91_events.product:
+  path: '/carta/{commerce_product}/detalle'
+  defaults:
+    _form: '\Drupal\vintage91_events\Form\Dish'
+    _title: 'Detalle del producto'
+  requirements:
+    _entity_access: 'commerce_product.view'
+  options:
+    parameters:
+      commerce_product:
+        type: entity:commerce_product
+
+
+vintage91_events.cart_count:
+  path: '/vintage91/pedido/cantidad'
+  defaults:
+    _controller: '\Drupal\vintage91_events\Controller\CartCount::count'
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
+vintage91_events.dashboard:
+  path: '/admin/vintage91'
+  defaults:
+    _controller: '\Drupal\vintage91_events\Controller\Dashboard::page'
+    _title: 'Administración de Vintage 91'
+  requirements:
+    _permission: 'access vintage91 dashboard'
+  options:
+    _admin_route: TRUE
+
+vintage91_events.chat:
+  path: '/vintage91/chat'
+  defaults:
+    _controller: '\Drupal\vintage91_events\Controller\Chat::reply'
+  requirements:
+    _access: 'TRUE'
+  methods: [POST]
+  options:
+    no_cache: TRUE
+
+vintage91_events.reservation_identity:
+  path: '/admin/vintage91/reservas/identidad'
+  defaults:
+    _form: '\Drupal\vintage91_events\Form\ReservationIdentity'
+    _title: 'Consultar DNI para una reserva'
+  requirements:
+    _permission: 'lookup vintage91 reservation identity'
+  options:
+    _admin_route: TRUE
+    no_cache: TRUE

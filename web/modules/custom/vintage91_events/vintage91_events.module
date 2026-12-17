@@ -1,0 +1,113 @@
+<?php
+
+function vintage91_events_theme(): array {
+  return [
+    'vintage91_dashboard' => [
+      'variables' => ['cards' => [], 'create' => NULL, 'store' => NULL, 'n8n' => NULL],
+      'template' => 'vintage91-dashboard',
+    ],
+    'vintage91_home' => [
+      'variables' => ['categories' => [], 'products' => [], 'events' => [], 'venues' => [], 'reservation' => [], 'zones' => []],
+      'template' => 'vintage91-home',
+    ],
+  ];
+}
+
+
+/**
+ * Sets the initial status for table reservations.
+ */
+function vintage91_events_webform_submission_presave(\Drupal\webform\WebformSubmissionInterface $submission): void {
+  if ($submission->getWebform()->id() !== 'v91_table') {
+    return;
+  }
+  $data = $submission->getData();
+  if (empty($data['estado'])) {
+    $data['estado'] = 'pending';
+    $submission->setData($data);
+  }
+}
+
+function vintage91_events_page_attachments(array &$attachments): void {
+  $route = \Drupal::routeMatch()->getRouteObject();
+  $name = \Drupal::routeMatch()->getRouteName() ?? '';
+  $attachments['#cache']['contexts'][] = 'route';
+  if (($route && \Drupal::service('router.admin_context')->isAdminRoute($route)) || str_starts_with($name, 'entity.commerce_product.') && preg_match('/(?:add|edit|delete)_form$/', $name)) {
+    $attachments['#attached']['library'][] = 'vintage91_events/admin';
+  }
+}
+
+function vintage91_events_entity_operation(\Drupal\Core\Entity\EntityInterface $entity): array {
+  if ($entity->getEntityTypeId() === 'commerce_product' && $entity->bundle() === 'default' && $entity->access('view')) {
+    return ['v91_preview' => [
+      'title' => t('Ver ficha'),
+      'url' => \Drupal\Core\Url::fromRoute('vintage91_events.product', ['commerce_product' => $entity->id()]),
+      'weight' => 5,
+    ]];
+  }
+  return [];
+}
+
+/**
+ * Uses Spanish action labels on the Commerce cart form.
+ */
+function vintage91_events_form_alter(array &$form, \Drupal\Core\Form\FormStateInterface $form_state, string $form_id): void {
+  if (str_starts_with($form_id, 'webform_submission_v91_table_') && \Drupal::currentUser()->hasPermission('lookup vintage91 reservation identity')) {
+    $session = \Drupal::request()->getSession();
+    $identity = $session->get('v91_reservation_name');
+    if (is_array($identity) && ($identity['expires'] ?? 0) > time() && isset($form['elements']['nombre'])) {
+      $form['elements']['nombre']['#default_value'] = $identity['name'];
+      $session->remove('v91_reservation_name');
+    }
+  }
+  if (!str_starts_with($form_id, 'views_form_commerce_cart_form')) {
+    return;
+  }
+
+  if (isset($form['actions']['submit']['#value'])) {
+    $form['actions']['submit']['#value'] = t('Actualizar pedido');
+  }
+  if (isset($form['actions']['checkout']['#value'])) {
+    $form['actions']['checkout']['#value'] = t('Continuar al pago');
+  }
+}
+
+
+/**
+ * Sends a new table reservation to the internal notification workflow.
+ */
+function vintage91_events_webform_submission_insert(\Drupal\webform\WebformSubmissionInterface $submission): void {
+  if ($submission->getWebform()->id() !== 'v91_table') {
+    return;
+  }
+  $data = $submission->getData();
+  $email = trim((string) ($data['email'] ?? ''));
+  if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    return;
+  }
+  $safe = static fn($value) => htmlspecialchars(mb_substr((string) $value, 0, 180), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+  $payload = [
+    'codigo' => 'V91-' . $submission->id(),
+    'nombre' => $safe($data['nombre'] ?? ''),
+    'email' => $email,
+    'fecha' => $safe($data['fecha'] ?? ''),
+    'hora' => $safe($data['hora'] ?? ''),
+    'personas' => $safe($data['personas'] ?? ''),
+    'sede' => $safe($data['sede'] ?? ''),
+  ];
+  try {
+    $response = \Drupal::httpClient()->post('http://n8n:5678/webhook/8928107c-4882-46fd-aad7-31a6fca0d453', [
+      'json' => $payload,
+      'timeout' => 4,
+      'connect_timeout' => 2,
+      'http_errors' => FALSE,
+      'allow_redirects' => FALSE,
+    ]);
+    if ($response->getStatusCode() >= 300) {
+      \Drupal::logger('vintage91_events')->warning('No se pudo entregar una solicitud al servicio de notificaciones.');
+    }
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('vintage91_events')->warning('El servicio de notificaciones no está disponible.');
+  }
+}

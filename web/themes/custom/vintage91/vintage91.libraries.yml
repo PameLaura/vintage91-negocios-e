@@ -1,0 +1,14 @@
+site:
+  css:
+    theme:
+      https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Playfair+Display:wght@400;600;700;900&family=Special+Elite&display=swap: { type: external }
+      css/site.css: {}
+      css/mobile-app.css: {}
+      css/commerce.css: {}
+  js:
+    js/site.js: {}
+    js/v91_demo.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+

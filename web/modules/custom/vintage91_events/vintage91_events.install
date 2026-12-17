@@ -1,0 +1,34 @@
+<?php
+
+use Drupal\vintage91_events\Setup;
+
+function vintage91_events_install(): void {
+  Setup::install();
+}
+
+function vintage91_events_schema(): array {
+  return [
+    'v91_event_booking' => [
+      'description' => 'Reservas confirmadas para eventos.',
+      'fields' => [
+        'id' => ['type' => 'serial', 'not null' => TRUE],
+        'event' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+        'name' => ['type' => 'varchar', 'length' => 120, 'not null' => TRUE],
+        'phone' => ['type' => 'varchar', 'length' => 30, 'not null' => TRUE],
+        'people' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+        'created' => ['type' => 'int', 'not null' => TRUE],
+      ],
+      'primary key' => ['id'],
+      'indexes' => ['event' => ['event']],
+    ],
+  ];
+}
+
+
+/**
+ * Adds the product photo upload field to existing installations.
+ */
+function vintage91_events_update_10001(): void {
+  \Drupal::service('module_installer')->install(['image']);
+  Setup::productImage();
+}

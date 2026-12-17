@@ -1,0 +1,32 @@
+<div class="v91-admin-dashboard">
+  <header class="v91-admin-hero">
+    <div class="v91-admin-intro">
+      <p class="v91-admin-label">Vintage 91 · Panel de gestión</p>
+      <h2>Bienvenido a tu negocio</h2>
+      <p>Todo lo que necesitas para mantener tu tienda al día, en un solo lugar.</p>
+      <div class="v91-admin-actions">
+        {% if create %}<a class="v91-admin-primary" href="{{ create }}">+ Añadir producto</a>{% endif %}
+        <a class="v91-admin-secondary" href="{{ store }}">Ver la tienda <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <div class="v91-admin-hero-note"><span>V91</span><p>Tu carta, tus clientes<br>y tu equipo.</p></div>
+  </header>
+  <section class="v91-admin-section" aria-labelledby="v91-daily-title">
+    <div class="v91-admin-heading"><div><p class="v91-admin-label">Tu día a día</p><h2 id="v91-daily-title">Gestiona tu tienda</h2><p>Elige una sección para consultar o actualizar la información.</p></div></div>
+    <ul class="v91-admin-grid" aria-label="Gestión de la tienda">
+      {% for card in cards %}{% if card.title in ['Productos', 'Pedidos', 'Reservas de mesa', 'Eventos', 'Sedes'] %}
+        <li><a class="v91-admin-card" href="{{ card.url }}"><span class="v91-admin-card-top"><span class="v91-admin-label">{{ card.section }}</span><span aria-hidden="true">↗</span></span><h3>{{ card.title }}</h3><p>{{ card.description }}</p><span class="v91-admin-card-action">Gestionar <span aria-hidden="true">→</span></span></a></li>
+      {% endif %}{% endfor %}
+    </ul>
+  </section>
+  <section class="v91-admin-section v91-admin-settings" aria-labelledby="v91-settings-title">
+    <div class="v91-admin-heading"><div><p class="v91-admin-label">Configuración</p><h2 id="v91-settings-title">Organiza tu negocio</h2><p>Administra categorías, entregas, tiendas y usuarios.</p></div></div>
+    <ul class="v91-admin-grid" aria-label="Configuración del negocio">
+      {% for card in cards %}{% if card.title not in ['Productos', 'Pedidos', 'Reservas de mesa', 'Eventos', 'Sedes'] %}
+        <li><a class="v91-admin-card" href="{{ card.url }}"><span class="v91-admin-card-top"><span class="v91-admin-label">{{ card.section }}</span><span aria-hidden="true">↗</span></span><h3>{{ card.title }}</h3><p>{{ card.description }}</p><span class="v91-admin-card-action">Gestionar <span aria-hidden="true">→</span></span></a></li>
+      {% endif %}{% endfor %}
+    </ul>
+  </section>
+  <p class="v91-admin-footer">VINTAGE 91 <span>·</span> Tu espacio de administración</p>
+</div>
+

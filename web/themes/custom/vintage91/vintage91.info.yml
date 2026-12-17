@@ -1,0 +1,13 @@
+name: Vintage 91
+type: theme
+base theme: olivero
+core_version_requirement: ^10.3 || ^11
+dependencies:
+  - commerce:commerce_cart
+libraries:
+  - vintage91/site
+regions:
+  header: Header
+  content: Content
+  footer_bottom: Footer
+

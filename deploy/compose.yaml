@@ -1,0 +1,95 @@
+name: vintage91
+services:
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: vintage91
+      MARIADB_USER: vintage91
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Configura DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Configura DB_ROOT_PASSWORD}
+    volumes:
+      - database:/var/lib/mysql
+    networks: [backend]
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  drupal:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      V91_MAILER_DSN: "${V91_MAILER_DSN:-}"
+      V91_MAIL_FROM: "${V91_MAIL_FROM:-}"
+      V91_OWNER_EMAIL: "${V91_OWNER_EMAIL:-}"
+      V91_OWNER_WHATSAPP: "${V91_OWNER_WHATSAPP:-}"
+      V91_WA_TOKEN: "${V91_WA_TOKEN:-}"
+      V91_WA_PHONE_ID: "${V91_WA_PHONE_ID:-}"
+      V91_WA_CUSTOMER_TEMPLATE: "${V91_WA_CUSTOMER_TEMPLATE:-}"
+      V91_WA_OWNER_TEMPLATE: "${V91_WA_OWNER_TEMPLATE:-}"
+      V91_WA_API_VERSION: "${V91_WA_API_VERSION:-}"
+      V91_WA_LANGUAGE: "${V91_WA_LANGUAGE:-}"
+      V91_WA_DEFAULT_COUNTRY: "${V91_WA_DEFAULT_COUNTRY:-}"
+      DB_PASSWORD: ${DB_PASSWORD:?Configura DB_PASSWORD}
+      DRUPAL_HASH_SALT: ${DRUPAL_HASH_SALT:?Configura DRUPAL_HASH_SALT}
+      SITE_HOST: ${SITE_HOST:-}
+      APIPERU_TOKEN: ${APIPERU_TOKEN:-}
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - drupal_files:/app/web/sites/default/files
+      - drupal_private:/var/drupal-private
+    networks: [frontend, backend]
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:2.47.3
+    restart: unless-stopped
+    environment:
+      GENERIC_TIMEZONE: America/Lima
+      TZ: America/Lima
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?Configura N8N_ENCRYPTION_KEY}
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+    ports:
+      - "127.0.0.1:5678:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ../automation:/workflows:ro
+    networks: [backend]
+  caddy:
+    image: caddy:2-alpine
+    profiles: [public]
+    restart: unless-stopped
+    environment:
+      SITE_HOST: ${SITE_HOST:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      frontend:
+        ipv4_address: 172.30.91.2
+
+networks:
+  frontend:
+    ipam:
+      config:
+        - subnet: 172.30.91.0/24
+          ip_range: 172.30.91.128/25
+  backend:
+
+volumes:
+  database:
+  drupal_files:
+  drupal_private:
+  n8n_data:
+  caddy_data:
+  caddy_config:
+

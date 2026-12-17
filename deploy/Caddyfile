@@ -1,0 +1,27 @@
+{
+    default_sni 54.163.57.188
+}
+http://{$SITE_HOST} {
+    reverse_proxy drupal:80
+}
+https://{$SITE_HOST} {
+    tls {
+        issuer acme https://acme-v02.api.letsencrypt.org/directory {
+            profile shortlived
+        }
+    }
+    reverse_proxy drupal:80
+}
+
+# Acceso por IP pública
+http://54.163.57.188 {
+    reverse_proxy drupal:80
+}
+https://54.163.57.188 {
+    tls {
+        issuer acme https://acme-v02.api.letsencrypt.org/directory {
+            profile shortlived
+        }
+    }
+    reverse_proxy drupal:80
+}

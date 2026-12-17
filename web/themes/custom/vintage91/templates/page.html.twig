@@ -1,0 +1,52 @@
+<header class="v91-header">
+  <a class="v91-wordmark" href="{{ path('<front>') }}">VINTAGE <span>91</span></a>
+  <nav aria-label="Navegación principal">
+    <a href="{{ path('<front>') }}#historia">Nuestra casa</a>
+    <a href="{{ path('<front>') }}#carta">Carta</a>
+    <a href="{{ path('<front>') }}#delivery">Delivery</a>
+    <a href="{{ path('<front>') }}#eventos">Eventos</a>
+    <a href="{{ path('<front>') }}#sedes">Sedes</a>
+    <a href="{{ path('<front>') }}#reservas">Reservas</a>
+    <a class="v91-outline" data-v91-cart href="{{ path('commerce_cart.page') }}">Pedido <span data-v91-cart-count="{{ path('vintage91_events.cart_count') }}">· 0</span></a>
+    {% if logged_in %}
+      <a href="{{ path('entity.user.canonical', {'user': user.id}) }}">Mi cuenta</a>
+      <a href="{{ path('user.logout') }}">Salir</a>
+    {% else %}
+      <a href="{{ path('user.login') }}">Ingresar</a>
+      <a href="{{ path('user.register') }}">Registrarse</a>
+    {% endif %}
+    <a class="v91-outline" href="{{ path('user.login', {}, {'query': {'destination': '/admin/vintage91'}}) }}">Acceso administrador</a>
+  </nav>
+</header>
+<main id="main-content" class="v91-main">{{ page.content }}</main>
+<footer class="v91-footer">Restobar Vintage 91 · © 1991 – 2026</footer>
+<dialog class="v91-drawer" aria-labelledby="v91-drawer-title">
+  <div class="v91-drawer-top"><h2 id="v91-drawer-title">Mi pedido</h2>
+    <form method="dialog"><button class="v91-outline">Cerrar</button></form></div>
+  <iframe title="Carrito de Vintage 91"></iframe>
+</dialog>
+
+
+<dialog class="v91-detail" aria-label="Detalle y reserva">
+  <div class="v91-drawer-top"><span class="v91-cap">Vintage 91</span><form method="dialog"><button class="v91-outline">Cerrar</button></form></div>
+  <iframe title="Detalle de Vintage 91"></iframe>
+</dialog>
+<div class="v91-chat" data-chat-url="{{ path('vintage91_events.chat') }}" data-home-url="{{ path('<front>') }}" data-cart-url="{{ path('commerce_cart.page') }}" hidden>
+  <button type="button" class="v91-chat-toggle v91-button" aria-expanded="false" aria-controls="v91-chat-panel">Ayuda</button>
+  <section class="v91-chat-panel" id="v91-chat-panel" aria-labelledby="v91-chat-title" hidden>
+    <header><div><h2 id="v91-chat-title">Vintage 91</h2><p>Asistente de la casa</p></div><button type="button" class="v91-chat-close" aria-label="Cerrar chat">×</button></header>
+    <div class="v91-chat-log" role="log" aria-live="polite" aria-relevant="additions">
+      <p class="v91-chat-message">Hola. ¿Quieres consultar un precio, reservar una mesa o saber cuánto cuesta el delivery?</p>
+    </div>
+    <div class="v91-chat-topics" aria-label="Consultas sugeridas">
+      <button type="button" data-v91-topic="¿Cuánto cuesta la Pizza Hawaiana?">Precio de pizza</button>
+      <button type="button" data-v91-topic="¿Cómo reservo una mesa?">Reservar</button>
+      <button type="button" data-v91-topic="¿Cuánto cuesta el delivery?">Delivery</button>
+    </div>
+    <form class="v91-chat-form">
+      <label class="visually-hidden" for="v91-chat-input">Escribe tu consulta</label>
+      <input type="text" id="v91-chat-input" maxlength="300" placeholder="Escribe tu consulta" autocomplete="off" required>
+      <button type="submit" class="v91-button">Enviar</button>
+    </form>
+  </section>
+</div>

@@ -1,0 +1,7 @@
+name: VINTAGE 91 reservation notifications
+type: module
+description: Sends reservation confirmation notices to customers and staff.
+core_version_requirement: ^11
+package: VINTAGE 91
+dependencies:
+  - webform:webform
